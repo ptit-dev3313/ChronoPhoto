@@ -1,0 +1,18 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Package Name="ChronoPhoto" Manufacturer="ChronoPhoto" Version="1.2.0" Language="1036" UpgradeCode="B40DC749-2255-4EF2-BA0E-E61D868B37AA" Scope="perUser">
+<MajorUpgrade DowngradeErrorMessage="Une version plus récente est déjà installée."/>
+<MediaTemplate EmbedCab="yes"/>
+<Icon Id="app.ico" SourceFile="src\chrono.ico"/>
+<Property Id="ARPPRODUCTICON" Value="app.ico"/>
+<StandardDirectory Id="LocalAppDataFolder">
+<Directory Id="Programs" Name="Programs">
+<Directory Id="INSTALLDIR" Name="ChronoPhoto">
+<Component Id="App" Guid="6BDD4E55-97AE-4224-89EF-506DA8DC47A6">
+<File Id="Executable" Source="dist\ChronoPhoto.exe"/>
+<Shortcut Id="Menu" Directory="ProgramMenuFolder" Name="ChronoPhoto" Target="[#Executable]" WorkingDirectory="INSTALLDIR" Icon="app.ico"/>
+<RemoveFolder Id="Clean" On="uninstall"/>
+<RegistryValue Root="HKCU" Key="Software\ChronoPhoto" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
+</Component></Directory></Directory></StandardDirectory>
+<StandardDirectory Id="ProgramMenuFolder"/>
+<Feature Id="Main"><ComponentRef Id="App"/></Feature>
+</Package></Wix>

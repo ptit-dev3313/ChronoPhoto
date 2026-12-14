@@ -1,0 +1,17 @@
+/*
+!/.gitignore
+!/README.md
+!/build.ps1
+!/check.ps1
+!/icon.ps1
+!/sign.ps1
+!/Setup.wxs
+!/src/
+/src/*
+!/src/App.xaml
+!/src/Main.xaml
+!/src/Main.cs
+!/src/Updates.cs
+!/src/ChronoPhoto.csproj
+!/src/chrono.ico
+!/src/public.xml

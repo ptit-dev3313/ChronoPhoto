@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<Version>1.2.0</Version><TargetFramework>net48</TargetFramework>
+<OutputType>WinExe</OutputType>
+<UseWPF>true</UseWPF>
+<LangVersion>latest</LangVersion>
+<ApplicationIcon>chrono.ico</ApplicationIcon>
+<DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><EnableSourceLink>false</EnableSourceLink>
+<Prefer32Bit>false</Prefer32Bit>
+</PropertyGroup>
+<ItemGroup><Reference Include="System.Net.Http"/><EmbeddedResource Include="public.xml"/><Reference Include="Microsoft.CSharp"/><Reference Include="System.Windows.Forms"/></ItemGroup></Project>

@@ -1,0 +1,61 @@
+<Window x:Class="ChronoPhoto.Main" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="ChronoPhoto 1.2" Width="970" Height="650" MinWidth="830" MinHeight="540" FontFamily="Segoe UI" FontSize="14" Foreground="#152545" Background="#F5F7FC" WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="Dropped">
+<Window.Resources>
+<Style TargetType="Button">
+<Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#2248A8"/><Setter Property="Padding" Value="17,10"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+<Border x:Name="box" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}" BorderBrush="#18205090" BorderThickness="1"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+<ControlTemplate.Triggers>
+<Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Opacity" Value=".8"/></Trigger>
+<Trigger Property="IsPressed" Value="True"><Setter TargetName="box" Property="Opacity" Value=".6"/></Trigger>
+<Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value=".38"/></Trigger>
+</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style x:Key="primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#2354CF"/><Setter Property="Foreground" Value="White"/></Style>
+<Style TargetType="GridViewColumnHeader"><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="6,9"/><Setter Property="Background" Value="#F1F5FC"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Foreground" Value="#526481"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+</Window.Resources>
+<Grid Margin="28,23">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<DockPanel>
+<StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+<Button Click="Folder" Margin="0,0,10,0">Ouvrir un dossier</Button>
+<Button Click="Pick" Style="{StaticResource primary}">＋  Sélectionner des photos</Button>
+</StackPanel>
+<StackPanel Orientation="Horizontal">
+<TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE722;" FontSize="31" Foreground="#2354CF" VerticalAlignment="Center" Margin="0,0,12,0"/>
+<StackPanel VerticalAlignment="Center"><TextBlock FontWeight="Bold" FontSize="25">ChronoPhoto</TextBlock>
+<TextBlock x:Name="UpdateStatus" FontSize="12" Foreground="#536886" Text="Recherche de mises à jour…" /></StackPanel>
+</StackPanel></DockPanel>
+<Border Grid.Row="1" Background="#E6EDFF" CornerRadius="12" Padding="20,16" Margin="0,22,0,16">
+<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<StackPanel VerticalAlignment="Center"><TextBlock FontSize="13" Foreground="#475E88">Exemple de nom</TextBlock>
+<TextBlock FontFamily="Consolas" FontSize="21" FontWeight="Bold" Foreground="#173C99" Margin="0,5,0,0">IMG_20260211_204443.jpg</TextBlock></StackPanel>
+<StackPanel Grid.Column="1" VerticalAlignment="Center">
+<TextBlock FontWeight="SemiBold">Date de prise de vue (Date taken)</TextBlock>
+<TextBlock Margin="0,6,0,0" Foreground="#475E88">Sans cette date, la photo garde son nom.</TextBlock>
+</StackPanel></Grid></Border>
+<DockPanel Grid.Row="2" Margin="0,0,0,10">
+<Button DockPanel.Dock="Right" x:Name="Clear" Padding="12,6" Click="Reset">Vider la liste</Button>
+<TextBlock Text="Aperçu" FontWeight="SemiBold" FontSize="19" VerticalAlignment="Center"/>
+<TextBlock x:Name="Count" Foreground="#536886" VerticalAlignment="Center" Margin="12,3,0,0"/>
+</DockPanel>
+<Border Grid.Row="3" CornerRadius="11" BorderThickness="1" BorderBrush="#D9E1EF" Background="White" Padding="6">
+<Grid>
+<ListView x:Name="List" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.VirtualizationMode="Recycling" SizeChanged="Resize">
+<ListView.ItemContainerStyle><Style TargetType="ListViewItem"><Setter Property="Height" Value="36"/><Setter Property="ToolTip" Value="{Binding Source}"/></Style></ListView.ItemContainerStyle>
+<ListView.View><GridView AllowsColumnReorder="False">
+<GridViewColumn Header="Nom actuel" Width="210"><GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+<GridViewColumn Header="Prise de vue" Width="162" DisplayMemberBinding="{Binding Date}"/>
+<GridViewColumn Header="Nouveau nom" Width="236"><GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding NewName}" Foreground="#1949B4" FontWeight="SemiBold"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+<GridViewColumn Header="État" Width="135"><GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding State}" Foreground="{Binding Color}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+</GridView></ListView.View></ListView>
+<StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center">
+<TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" Foreground="#2354CF" FontSize="42" HorizontalAlignment="Center"/>
+<TextBlock HorizontalAlignment="Center" FontSize="20" FontWeight="SemiBold" Margin="0,14,0,6">Glisse tes photos ici</TextBlock>
+<TextBlock Foreground="#586984">Ou sélectionne des photos ou un dossier pour voir les nouveaux noms.</TextBlock>
+</StackPanel></Grid></Border>
+<DockPanel Grid.Row="4" Margin="0,18,0,0">
+<Button DockPanel.Dock="Right" x:Name="Apply" Style="{StaticResource primary}" Click="Rename" MinWidth="145">Renommer</Button>
+<Button DockPanel.Dock="Right" x:Name="Undo" Margin="0,0,10,0" Click="Revert" Visibility="Collapsed">Annuler le renommage</Button>
+<TextBlock x:Name="Info" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#536886" Margin="0,0,12,0"/>
+</DockPanel></Grid></Window>
