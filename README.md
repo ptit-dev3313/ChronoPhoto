@@ -18,7 +18,7 @@ Les extensions sont conservées. En cas de conflit, ChronoPhoto ajoute _01, _02,
 
 Les photos et leurs métadonnées restent sur le PC. Au lancement, ChronoPhoto contacte GitHub Releases pour vérifier la dernière version stable. GitHub reçoit les informations normales d’une requête réseau, dont l’adresse IP. Le renommage fonctionne aussi hors connexion.
 
-À partir de la version 1.2, une version plus récente est téléchargée en arrière-plan puis appliquée à la fermeture. Le manifeste est vérifié par signature RSA-SHA256 avec la clé publique intégrée. Le téléchargement doit correspondre à l’empreinte SHA-256 signée. La version portable nécessite un dossier accessible en écriture. En cas de problème, utilise les liens ci-dessus.
+Depuis la version 1.3, une fenêtre propose **Mettre à jour maintenant** ou **Plus tard**. Le premier choix télécharge la mise à jour, puis ferme l’application pour lancer son installation. Rouvre ensuite ChronoPhoto. Le second reporte la proposition au prochain démarrage. Le bouton **Vérifier les mises à jour** permet de relancer la recherche à tout moment. La version 1.2 applique encore cette première mise à niveau à la fermeture. Le manifeste est vérifié par signature RSA-SHA256 avec la clé publique intégrée. Le téléchargement doit correspondre à l’empreinte SHA-256 signée. La version portable nécessite un dossier accessible en écriture. En cas de problème, utilise les liens ci-dessus.
 
 ## Compilation et tests
 

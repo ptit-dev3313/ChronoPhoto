@@ -14,8 +14,6 @@ namespace ChronoPhoto {
   static readonly string Local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
   static readonly bool Installed=string.Equals(Exe,Path.Combine(Local,"Programs","ChronoPhoto","ChronoPhoto.exe"),StringComparison.OrdinalIgnoreCase);
   string hash;
-  byte[] package;
-
   public static string[] Verify(byte[] data,byte[] signature) {
    using(var rsa=new RSACryptoServiceProvider(new CspParameters(24)))
    using(var reader=new StreamReader(typeof(Updates).Assembly.GetManifestResourceStream("ChronoPhoto.public.xml"))) {
@@ -30,25 +28,30 @@ namespace ChronoPhoto {
   static string Digest(Stream stream) {
    using(var sha=SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","");
   }
-  public async Task<string> Check() {
-   try {
-    using(var client=new HttpClient { Timeout=TimeSpan.FromSeconds(25), MaxResponseContentBufferSize=16777216 }) {
-     client.DefaultRequestHeaders.UserAgent.ParseAdd("ChronoPhoto/1");
-     var data=await client.GetByteArrayAsync(Latest+"update.txt");
-     var sig=await client.GetByteArrayAsync(Latest+"update.sig");
-     var manifest=Verify(data,sig);
-     var version=Version.Parse(manifest[0]);
-     if(version<=typeof(Updates).Assembly.GetName().Version) return "À jour";
-     var bytes=await client.GetByteArrayAsync(Latest+(Installed?"ChronoPhoto-Setup.msi":"ChronoPhoto.exe"));
-     hash=manifest[Installed?2:1];
-     if(Digest(new MemoryStream(bytes))!=hash) throw new InvalidDataException();
-     package=bytes;
-     return "v"+version+" à la fermeture";
-    }
-   } catch(Exception) { return "Mise à jour indisponible"; }
+  static HttpClient Client() {
+   var client=new HttpClient { Timeout=TimeSpan.FromSeconds(25), MaxResponseContentBufferSize=16777216 };
+   client.DefaultRequestHeaders.UserAgent.ParseAdd("ChronoPhoto/1");
+   return client;
   }
-  public void ApplyOnExit() {
-   if(package==null) return;
+  public async Task<Version> Check() {
+   hash=null;
+   using(var client=Client()) {
+    var data=await client.GetByteArrayAsync(Latest+"update.txt");
+    var sig=await client.GetByteArrayAsync(Latest+"update.sig");
+    var manifest=Verify(data,sig);
+    var version=Version.Parse(manifest[0]);
+    if(version<=typeof(Updates).Assembly.GetName().Version) return null;
+    hash=manifest[Installed?2:1];
+    return version;
+   }
+  }
+  public async Task Install() {
+   if(hash==null) throw new InvalidOperationException();
+   byte[] package;
+   using(var client=Client()) {
+    package=await client.GetByteArrayAsync(Latest+(Installed?"ChronoPhoto-Setup.msi":"ChronoPhoto.exe"));
+   }
+   if(Digest(new MemoryStream(package))!=hash) throw new InvalidDataException();
    var dir=Installed?Path.Combine(Local,"ChronoPhoto","Updates"):Path.GetDirectoryName(Exe);
    Directory.CreateDirectory(dir);
    var file=Path.Combine(dir,Guid.NewGuid().ToString("N")+(Installed?".msi":".tmp"));

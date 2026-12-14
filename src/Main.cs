@@ -93,12 +93,60 @@ public partial class Main:Window {
  public Main(){
   InitializeComponent();
   ShowRows();
-  Loaded+=async (s,e)=>UpdateStatus.Text=await updates.Check();
+  Title="ChronoPhoto "+typeof(Main).Assembly.GetName().Version.ToString(3);
+  Loaded+=async (s,e)=>await CheckUpdates(false);
   Closing+=(s,e)=>e.Cancel=busy;
-  Closed+=(s,e)=>{
-   try {updates.ApplyOnExit();}
-   catch(Exception){MessageBox.Show("Mise à jour impossible. Télécharge la dernière version depuis GitHub.","ChronoPhoto");}
-  };
+ }
+ async void CheckClicked(object sender,RoutedEventArgs e)=>await CheckUpdates(true);
+ async Task CheckUpdates(bool manual) {
+  if(!CheckButton.IsEnabled)return;
+  bool installing=false;
+  CheckButton.IsEnabled=false;
+  UpdateStatus.Text="Recherche en cours…";
+  try {
+   var version=await updates.Check();
+   if(!IsLoaded)return;
+   if(version==null) {
+    UpdateStatus.Text=manual?"À jour · vérifié à "+DateTime.Now.ToString("HH:mm:ss"):"À jour";
+    return;
+   }
+   UpdateStatus.Text="Version "+version+" disponible";
+   // Leave file dialogs and ongoing batches undisturbed.
+   while(IsLoaded && (busy || !IsActive)) await Task.Delay(250);
+   if(!IsLoaded || !ConfirmUpdate(version)) return;
+   installing=true;
+   busy=true;
+   IsEnabled=false;
+   UpdateStatus.Text="Téléchargement et vérification…";
+   await updates.Install();
+   busy=false;
+   Close();
+  } catch(Exception) {
+
+   if(installing){busy=false;IsEnabled=true;}
+   UpdateStatus.Text=installing?"Installation impossible":"Vérification indisponible";
+   if(IsLoaded && (manual || installing))
+    MessageBox.Show(this,"Impossible de terminer la mise à jour. Vérifie ta connexion et réessaie plus tard.","ChronoPhoto",MessageBoxButton.OK,MessageBoxImage.Warning);
+  } finally {CheckButton.IsEnabled=true;}
+ }
+ bool ConfirmUpdate(Version version) {
+  var content=new StackPanel{Margin=new Thickness(24)};
+  var prompt=new Window{Title="Mise à jour de ChronoPhoto",Owner=this,ShowInTaskbar=false,
+   WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,
+   Width=472,SizeToContent=SizeToContent.Height,Background=Background,Content=content,FontSize=14};
+  content.Children.Add(new TextBlock{Text="ChronoPhoto "+version+" est disponible",FontSize=21,FontWeight=FontWeights.SemiBold});
+  content.Children.Add(new TextBlock{TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,12,0,20),
+   Text="L’application va télécharger la mise à jour et se fermer pour l’installer. Rouvre ChronoPhoto ensuite."+
+    (history.Count>0?" Tu ne pourras plus annuler le dernier renommage après la fermeture.":"")});
+  var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
+  var later=new Button{Content="Plus tard",IsCancel=true,Style=(Style)FindResource(typeof(Button)),Margin=new Thickness(0,0,10,0)};
+  var now=new Button{Content="Mettre à jour maintenant",Style=(Style)FindResource("primary")};
+  later.Click+=(s,e)=>prompt.DialogResult=false;
+  now.Click+=(s,e)=>prompt.DialogResult=true;
+  buttons.Children.Add(later);
+  buttons.Children.Add(now);
+  content.Children.Add(buttons);
+  return prompt.ShowDialog()==true;
  }
  void Resize(object s,SizeChangedEventArgs e) {
   var cols=((GridView)List.View).Columns;
